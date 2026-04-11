@@ -223,8 +223,8 @@
       "__version": 2,
       "Flags": 0,
       "Name": "Cube",
-      "Position": "21.41682,74.1244,14.40159",
-      "Rotation": "0.00000001819328,-0.00000000000000008235059,0.3052325,0.952278",
+      "Position": "80.78349,-8.96862,14.40159",
+      "Rotation": "0.00000001732505,-0.00000000555318,0.00000000000000009620913,1",
       "Scale": "0.5632889,0.5632889,0.5632889",
       "Tags": "",
       "Enabled": true,
@@ -329,8 +329,8 @@
       "__version": 2,
       "Flags": 0,
       "Name": "Cube (1)",
-      "Position": "40.81348,46.97572,14.40159",
-      "Rotation": "0.00000001819328,-0.00000000000000008235059,0.3052325,0.952278",
+      "Position": "100.1801,-36.1173,14.40159",
+      "Rotation": "0.00000001732505,-0.00000000555318,0.00000000000000009620913,1",
       "Scale": "0.5632889,0.5632889,0.5632889",
       "Tags": "",
       "Enabled": true,
@@ -435,8 +435,8 @@
       "__version": 2,
       "Flags": 0,
       "Name": "Cube (2)",
-      "Position": "49.53707,34.08896,43.67614",
-      "Rotation": "0.00000001819328,-0.00000000000000008235059,0.3052325,0.952278",
+      "Position": "108.9037,-49.00406,43.67614",
+      "Rotation": "0.00000001732505,-0.00000000555318,0.00000000000000009620913,1",
       "Scale": "0.5632889,0.5632889,0.5632889",
       "Tags": "",
       "Enabled": true,
@@ -642,8 +642,8 @@
       "__version": 2,
       "Flags": 0,
       "Name": "PlayerController",
-      "Position": "22.24499,-33.59418,0",
-      "Rotation": "0,0,-0.7071068,0.7071068",
+      "Position": "22.53379,-33.59418,0",
+      "Rotation": "0,0,0,1",
       "Scale": "1,1,1",
       "Tags": "",
       "Enabled": true,
@@ -658,28 +658,35 @@
           "__guid": "f94b5823-bb7f-4f16-ab55-fe49f4eda506",
           "__enabled": true,
           "Flags": 0,
-          "AccelerationCurve": [
-            {
-              "x": 0,
-              "y": 0,
-              "in": -3.1415927,
-              "out": 3.1415927,
-              "mode": "Mirrored"
-            },
-            {
-              "x": 1,
-              "y": 1,
-              "in": 0,
-              "out": 0,
-              "mode": "Mirrored"
-            }
-          ],
+          "AccelerationCurve": {
+            "rangex": "0.00000002980232,1",
+            "rangey": "0.1500001,1",
+            "frames": [
+              {
+                "x": 0,
+                "y": 0.05882355,
+                "in": -2.6133971,
+                "out": 2.6133971,
+                "mode": "Mirrored"
+              },
+              {
+                "x": 1,
+                "y": 1,
+                "in": 0,
+                "out": 0,
+                "mode": "Mirrored"
+              }
+            ]
+          },
+          "CameraOffset": "256,0,12",
           "Controller": {
             "_type": "component",
             "component_id": "37416efe-077f-4149-ac57-f31ea51aa251",
             "go": "7e7d315a-b0b2-49a3-b3dd-542abb6ebb64",
             "component_type": "CharacterController"
           },
+          "EyeDistanceFromTop": 8,
+          "FallGravityScale": 2.5,
           "FrictionCurve": [
             {
               "x": 0,
@@ -689,20 +696,6 @@
               "mode": "Mirrored"
             },
             {
-              "x": 0.3640625,
-              "y": 0.6333081,
-              "in": -1.1343429,
-              "out": 1.1343429,
-              "mode": "Mirrored"
-            },
-            {
-              "x": 0.5927904,
-              "y": 0.80640787,
-              "in": -0.7337072,
-              "out": 0.7337072,
-              "mode": "Mirrored"
-            },
-            {
               "x": 1,
               "y": 1,
               "in": 0,
@@ -710,15 +703,27 @@
               "mode": "Mirrored"
             }
           ],
-          "GroundAcceleration": 12,
-          "JumpStrength": 5,
-          "MaxSpeed": 35,
+          "GroundAcceleration": 25,
+          "HideBodyInFirstPerson": true,
+          "JumpStrength": 200,
+          "LookSensitivity": 0.6,
+          "MaxSpeed": 100,
           "OnComponentDestroy": null,
           "OnComponentDisabled": null,
           "OnComponentEnabled": null,
           "OnComponentFixedUpdate": null,
           "OnComponentStart": null,
-          "OnComponentUpdate": null
+          "OnComponentUpdate": null,
+          "PitchClamp": 90,
+          "Renderer": {
+            "_type": "component",
+            "component_id": "1301ff78-b0a5-48b2-9636-6a0ea3e67fa8",
+            "go": "3812c471-120b-4375-994c-e2c8d3c3e5af",
+            "component_type": "ModelRenderer"
+          },
+          "RiseGravityScale": 1,
+          "ThirdPerson": false,
+          "ToggleCameraModeButton": "view"
         },
         {
           "__type": "Sandbox.CharacterController",
@@ -728,7 +733,7 @@
           "Acceleration": 11,
           "Bounciness": 0.3,
           "GroundAngle": 45,
-          "Height": 32.19512,
+          "Height": 37.696335,
           "IgnoreLayers": "",
           "OnComponentDestroy": null,
           "OnComponentDisabled": null,
@@ -736,7 +741,7 @@
           "OnComponentFixedUpdate": null,
           "OnComponentStart": null,
           "OnComponentUpdate": null,
-          "Radius": 16,
+          "Radius": 8,
           "StepHeight": 18,
           "UseCollisionRules": false
         }
@@ -747,9 +752,9 @@
           "__version": 2,
           "Flags": 0,
           "Name": "GFX",
-          "Position": "0,0,12.54639",
+          "Position": "0,0,0",
           "Rotation": "0,0,0,1",
-          "Scale": "0.5,0.5,0.5",
+          "Scale": "1,1,1",
           "Tags": "",
           "Enabled": true,
           "NetworkMode": 2,
@@ -769,7 +774,7 @@
               "MaterialGroup": null,
               "MaterialOverride": null,
               "Materials": null,
-              "Model": "models/dev/box.vmdl",
+              "Model": "models/gumby.vmdl",
               "OnComponentDestroy": null,
               "OnComponentDisabled": null,
               "OnComponentEnabled": null,
@@ -784,6 +789,339 @@
               },
               "RenderType": "On",
               "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        }
+      ]
+    },
+    {
+      "__guid": "5a0ed841-7fb1-45a5-b927-5da5c461b48e",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "Player Controller",
+      "Position": "-77.59024,531.3173,1.686664",
+      "Rotation": "0,0,0,1",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": false,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "Sandbox.PlayerController",
+          "__guid": "e3dc2428-3ec2-41d7-9822-39f3a11857e1",
+          "__enabled": true,
+          "Flags": 0,
+          "AccelerationTime": 2,
+          "AimStrengthBody": 1,
+          "AimStrengthEyes": 1,
+          "AimStrengthHead": 1,
+          "AirFriction": 0.1,
+          "AltMoveButton": "run",
+          "Body": {
+            "_type": "component",
+            "component_id": "e135a7aa-b657-4bb4-9488-91af276f9c2f",
+            "go": "5a0ed841-7fb1-45a5-b927-5da5c461b48e",
+            "component_type": "Rigidbody"
+          },
+          "BodyCollisionTags": null,
+          "BodyHeight": 72,
+          "BodyMass": 500,
+          "BodyRadius": 16,
+          "BrakePower": 1,
+          "CameraOffset": "0,0,12",
+          "ColliderObject": {
+            "_type": "gameobject",
+            "go": "c45b88de-5de9-4c9f-9a1c-bf842e72a4c7"
+          },
+          "DeaccelerationTime": 0.2,
+          "DuckedHeight": 36,
+          "DuckedSpeed": 70,
+          "EnableFootstepSounds": true,
+          "EnablePressing": true,
+          "EyeDistanceFromTop": 8,
+          "FootstepMixer": {
+            "Name": "unknown",
+            "Id": "00000000-0000-0000-0000-000000000000"
+          },
+          "FootstepVolume": 1,
+          "HideBodyInFirstPerson": true,
+          "JumpSpeed": 300,
+          "LookSensitivity": 1,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "PitchClamp": 90,
+          "ReachLength": 130,
+          "Renderer": {
+            "_type": "component",
+            "component_id": "ca1cd3af-ac8e-4c72-ac39-d7c361bb545d",
+            "go": "ff4c8c90-aefc-41e2-a9e5-890ca677f8a3",
+            "component_type": "SkinnedModelRenderer"
+          },
+          "RotateWithGround": true,
+          "RotationAngleLimit": 45,
+          "RotationSpeed": 1,
+          "RunByDefault": false,
+          "RunSpeed": 320,
+          "ShowColliderComponents": false,
+          "ShowRigidbodyComponent": false,
+          "ThirdPerson": true,
+          "ToggleCameraModeButton": "view",
+          "UseAnimatorControls": true,
+          "UseButton": "use",
+          "UseCameraControls": true,
+          "UseFovFromPreferences": true,
+          "UseInputControls": true,
+          "UseLookControls": true,
+          "WalkSpeed": 110
+        },
+        {
+          "__type": "Sandbox.Rigidbody",
+          "__guid": "e135a7aa-b657-4bb4-9488-91af276f9c2f",
+          "__enabled": true,
+          "Flags": 1,
+          "AngularDamping": 1,
+          "EnableImpactDamage": true,
+          "EnhancedCcd": false,
+          "Gravity": true,
+          "GravityScale": 1,
+          "ImpactDamage": 0,
+          "LinearDamping": 0.1,
+          "Locking": {
+            "X": false,
+            "Y": false,
+            "Z": false,
+            "Pitch": true,
+            "Yaw": true,
+            "Roll": true
+          },
+          "MassCenterOverride": "0,0,36",
+          "MassOverride": 500,
+          "MinImpactDamageSpeed": 500,
+          "MotionEnabled": true,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "OverrideMassCenter": true,
+          "RigidbodyFlags": "DisableCollisionSounds",
+          "StartAsleep": false
+        },
+        {
+          "__type": "Sandbox.Movement.MoveModeWalk",
+          "__guid": "52d95ecd-0dd9-4c3d-a6e0-4a816837b32c",
+          "__enabled": true,
+          "Flags": 0,
+          "GroundAngle": 45,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Priority": 0,
+          "StepDownHeight": 18,
+          "StepUpHeight": 18
+        },
+        {
+          "__type": "Sandbox.Movement.MoveModeSwim",
+          "__guid": "9f71ee8e-fe3f-4d23-aeba-06040f4079f8",
+          "__enabled": true,
+          "Flags": 0,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Priority": 10,
+          "SwimLevel": 0.7
+        },
+        {
+          "__type": "Sandbox.Movement.MoveModeLadder",
+          "__guid": "b3b97e16-10de-4ecc-9347-63fa20f246fa",
+          "__enabled": true,
+          "Flags": 0,
+          "ClimbableTags": "ladder",
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Priority": 5,
+          "Speed": 1
+        },
+        {
+          "__type": "Sandbox.Dresser",
+          "__guid": "0784c38d-60cb-417c-b498-e3da0bc3151b",
+          "__enabled": true,
+          "Flags": 0,
+          "ApplyHeightScale": true,
+          "BodyTarget": {
+            "_type": "component",
+            "component_id": "ca1cd3af-ac8e-4c72-ac39-d7c361bb545d",
+            "go": "ff4c8c90-aefc-41e2-a9e5-890ca677f8a3",
+            "component_type": "SkinnedModelRenderer"
+          },
+          "Clothing": [],
+          "ManualAge": 0.5,
+          "ManualHeight": 0.5,
+          "ManualTint": 0.5,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "RemoveUnownedItems": true,
+          "Source": "OwnerConnection",
+          "WorkshopItems": []
+        }
+      ],
+      "Children": [
+        {
+          "__guid": "ff4c8c90-aefc-41e2-a9e5-890ca677f8a3",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Body",
+          "Position": "0,0,0",
+          "Rotation": "0,0,0,1",
+          "Scale": "1,1,1",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.SkinnedModelRenderer",
+              "__guid": "ca1cd3af-ac8e-4c72-ac39-d7c361bb545d",
+              "__enabled": true,
+              "Flags": 0,
+              "AnimationGraph": null,
+              "BodyGroups": 341,
+              "BoneMergeTarget": null,
+              "CreateAttachments": false,
+              "CreateBoneObjects": false,
+              "LodOverride": null,
+              "MaterialGroup": "default",
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/citizen/citizen.vmdl",
+              "Morphs": {},
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "Parameters": {
+                "bools": {},
+                "ints": {},
+                "floats": {},
+                "vectors": {},
+                "rotations": {}
+              },
+              "PlaybackRate": 1,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Sequence": {
+                "Name": null,
+                "Looping": true,
+                "Blending": false
+              },
+              "Tint": "1,1,1,1",
+              "UseAnimGraph": true
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "c45b88de-5de9-4c9f-9a1c-bf842e72a4c7",
+          "__version": 2,
+          "Flags": 1,
+          "Name": "Colliders",
+          "Position": "0,0,0",
+          "Rotation": "0,0,0,1",
+          "Scale": "1,1,1",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.CapsuleCollider",
+              "__guid": "6ca054a6-03d9-45be-b56a-31416a7685ca",
+              "__enabled": true,
+              "Flags": 1,
+              "ColliderFlags": 0,
+              "Elasticity": null,
+              "End": "0,0,36",
+              "Friction": 0,
+              "IsTrigger": false,
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "OnObjectTriggerEnter": null,
+              "OnObjectTriggerExit": null,
+              "OnTriggerEnter": null,
+              "OnTriggerExit": null,
+              "Radius": 11.313708,
+              "RollingResistance": null,
+              "Start": "0,0,60.68629",
+              "Static": false,
+              "Surface": null,
+              "SurfaceVelocity": "0,0,0"
+            },
+            {
+              "__type": "Sandbox.BoxCollider",
+              "__guid": "9eee47cb-604a-47a5-8142-712a7b45e879",
+              "__enabled": true,
+              "Flags": 1,
+              "Center": "0,0,18",
+              "ColliderFlags": 0,
+              "Elasticity": null,
+              "Friction": 0,
+              "IsTrigger": false,
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "OnObjectTriggerEnter": null,
+              "OnObjectTriggerExit": null,
+              "OnTriggerEnter": null,
+              "OnTriggerExit": null,
+              "RollingResistance": null,
+              "Scale": "16,16,36",
+              "Static": false,
+              "Surface": null,
+              "SurfaceVelocity": "0,0,0"
             }
           ],
           "Children": []
@@ -812,19 +1150,21 @@
       "CustomBounds": false
     },
     "GameObjectSystems": {
-      "Sandbox.MovieMaker.MovieRecorderSystem": {
-        "DisableClientRecording": false
-      },
       "Sandbox.Clutter.ClutterGridSystem": {
         "Storage": {
-          "$blob": "1525fffd-56b7-44b6-814a-c4e13cddd0a7"
+          "$blob": "81402cba-7aac-4437-ad0f-b89f06f3e412"
         }
+      },
+      "Sandbox.MovieMaker.MovieRecorderSystem": {
+        "DisableClientRecording": false
       }
     }
   },
   "ResourceVersion": 3,
   "Title": "minimal",
   "Description": null,
-  "__references": [],
+  "__references": [
+    "gumby.gumby_capsule#1097"
+  ],
   "__version": 3
 }
