@@ -1,0 +1,177 @@
+{
+  "RootObject": {
+    "__guid": "0cdff6cc-0581-47c1-8536-198c56bf5b9a",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "PlayerController",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "MyGame.Player.PlayerController",
+        "__guid": "2ef624c0-7b72-4544-9d4e-670a5fa3d37b",
+        "__enabled": true,
+        "Flags": 0,
+        "AccelerationCurve": {
+          "rangex": "0.00000002980232,1",
+          "rangey": "0.1500001,1",
+          "frames": [
+            {
+              "x": 0,
+              "y": 0.05882355,
+              "in": -2.6133971,
+              "out": 2.6133971,
+              "mode": "Mirrored"
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "in": 0,
+              "out": 0,
+              "mode": "Mirrored"
+            }
+          ]
+        },
+        "AirControlMultiplier": 0.5,
+        "CameraOffset": "256,0,12",
+        "Controller": {
+          "_type": "component",
+          "component_id": "ca41e3b7-27ea-46e4-9f96-814e43257234",
+          "go": "0cdff6cc-0581-47c1-8536-198c56bf5b9a",
+          "component_type": "CharacterController"
+        },
+        "CrouchedHeight": 30,
+        "CrouchFriction": 0.5,
+        "CrouchHeadCheckRadius": 14,
+        "CrouchSlideForce": 600,
+        "DebugLog": true,
+        "EyeDistanceFromTop": 8,
+        "FallingGravityScale": 1.5,
+        "FrictionCurve": [
+          {
+            "x": 0,
+            "y": 0,
+            "in": -3.1415927,
+            "out": 3.1415927,
+            "mode": "Mirrored"
+          },
+          {
+            "x": 1,
+            "y": 1,
+            "in": 0,
+            "out": 0,
+            "mode": "Mirrored"
+          }
+        ],
+        "GravityScale": 1,
+        "GroundAcceleration": 25,
+        "GroundFriction": 1,
+        "HideBodyInFirstPerson": true,
+        "JumpStrength": 350,
+        "LookSensitivity": 0.6,
+        "MaxSpeed": 100,
+        "OnComponentDestroy": null,
+        "OnComponentDisabled": null,
+        "OnComponentEnabled": null,
+        "OnComponentFixedUpdate": null,
+        "OnComponentStart": null,
+        "OnComponentUpdate": null,
+        "PitchClamp": 90,
+        "Renderer": {
+          "_type": "component",
+          "component_id": "75766b9c-2b34-4d9c-9026-15a1f6e74100",
+          "go": "726df4e9-b472-4ec6-93a1-74654b40553e",
+          "component_type": "ModelRenderer"
+        },
+        "TerminalVelocity": 400,
+        "ThirdPerson": false,
+        "ToggleCameraModeButton": "view"
+      },
+      {
+        "__type": "Sandbox.CharacterController",
+        "__guid": "ca41e3b7-27ea-46e4-9f96-814e43257234",
+        "__enabled": true,
+        "Flags": 0,
+        "Acceleration": 11,
+        "Bounciness": 0.3,
+        "GroundAngle": 45,
+        "Height": 37.696335,
+        "IgnoreLayers": "",
+        "OnComponentDestroy": null,
+        "OnComponentDisabled": null,
+        "OnComponentEnabled": null,
+        "OnComponentFixedUpdate": null,
+        "OnComponentStart": null,
+        "OnComponentUpdate": null,
+        "Radius": 8,
+        "StepHeight": 18,
+        "UseCollisionRules": false
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "726df4e9-b472-4ec6-93a1-74654b40553e",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "GFX",
+        "Position": "0,0,0",
+        "Rotation": "0,0,0,1",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.ModelRenderer",
+            "__guid": "75766b9c-2b34-4d9c-9026-15a1f6e74100",
+            "__enabled": true,
+            "Flags": 0,
+            "BodyGroups": 18446744073709551615,
+            "CreateAttachments": false,
+            "LodOverride": null,
+            "MaterialGroup": null,
+            "MaterialOverride": null,
+            "Materials": null,
+            "Model": "models/gumby.vmdl",
+            "OnComponentDestroy": null,
+            "OnComponentDisabled": null,
+            "OnComponentEnabled": null,
+            "OnComponentFixedUpdate": null,
+            "OnComponentStart": null,
+            "OnComponentUpdate": null,
+            "RenderOptions": {
+              "GameLayer": true,
+              "OverlayLayer": false,
+              "BloomLayer": false,
+              "AfterUILayer": false
+            },
+            "RenderType": "On",
+            "Tint": "1,1,1,1"
+          }
+        ],
+        "Children": []
+      }
+    ]
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [
+    "gumby.gumby_capsule#1097"
+  ],
+  "__version": 2
+}

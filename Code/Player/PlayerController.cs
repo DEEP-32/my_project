@@ -5,15 +5,22 @@ public sealed class PlayerController : Component
 	[Property, Group( "Settings" )] public float MaxSpeed { get; set; } = 200f;
 	[Property, Group( "Settings" )] public float GroundAcceleration { get; set; } = 12f;
 	[Property, Group( "Settings" )] public float JumpStrength { get; set; } = 400f;
-	[Property, Group( "Settings" )] public float RiseGravityScale { get; set; } = 1f;   // lighter going up
-	[Property, Group( "Settings" )] public float FallGravityScale { get; set; } = 2.5f; // heavier coming down
+	[Property, Group("Friction")] public float GroundFriction { get; set; } = 1f;
+	[Property, Group( "Friction" )] public float CrouchFriction { get; set; } = .5f;
+	[Property, Group( "Settings" )] public float AirControlMultiplier { get; set; } = 0.3f; // 30% of ground control
+
 
 	[Property, Group( "Curves" )] public Curve AccelerationCurve { get; set; }
 	[Property, Group( "Curves" )] public Curve FrictionCurve { get; set; }
 
+	// ── Crouch ────────────────────────────────────────────────────────────
+	[Property, Group( "Crouch" )] public float CrouchedHeight { get; set; } = 36f;
+	[Property, Group( "Crouch" )] public float CrouchSlideForce { get; set; } = 600f;
+	[Property, Group( "Crouch" )] public float CrouchHeadCheckRadius { get; set; } = 14f;
+
 	[Property] public CharacterController Controller { get; set; }
 
-	// ── Camera settings (mirrored from the original) ──────────────────────
+	// ── Camera ────────────────────────────────────────────────────────────
 	[Property, Feature( "Camera" )] public bool ThirdPerson { get; set; } = true;
 	[Property, Feature( "Camera" )] public bool HideBodyInFirstPerson { get; set; } = true;
 	[Property, Feature( "Camera" )] public float EyeDistanceFromTop { get; set; } = 8f;
@@ -21,21 +28,24 @@ public sealed class PlayerController : Component
 	[Property, Feature( "Camera" )] public float PitchClamp { get; set; } = 90f;
 	[Property, Feature( "Camera" )] public float LookSensitivity { get; set; } = 1f;
 	[Property, Feature( "Camera" )][InputAction] public string ToggleCameraModeButton { get; set; } = "view";
-
-	// Optional: the skinned body object so we can hide it in first person
 	[Property, Feature( "Camera" )] public ModelRenderer Renderer { get; set; }
 
+	[Property,Feature("Gravity")] public float GravityScale { get; set; } = 1f;
+	[Property, Feature( "Gravity" )] public float FallingGravityScale { get; set; } = 1.5f;
+
+	[Property, Feature( "Gravity" )] public float TerminalVelocity { get; set; } = 600f;
+
+	[Property,Feature("Debug")] public bool DebugLog { get; set; } = true;
+
 	// ── Runtime state ──────────────────────────────────────────────────────
-	[Sync( SyncFlags.Interpolate )]
-	public Angles EyeAngles { get; set; }
-
+	[Sync( SyncFlags.Interpolate )] public Angles EyeAngles { get; set; }
 	public Transform EyeTransform { get; private set; }
-
 	public Vector3 EyePosition => EyeTransform.Position;
+	public bool IsCrouching { get; private set; }
 
+	private float _standingHeight;
 	private float _cameraDistance = 100f;
 	private float _eyeZ;
-
 	private float _accelTime = 0f;
 	private CameraComponent _camera;
 
@@ -43,15 +53,14 @@ public sealed class PlayerController : Component
 	protected override void OnAwake()
 	{
 		_camera = Scene.GetAll<CameraComponent>().FirstOrDefault();
+		_standingHeight = Controller?.Height ?? 72f;
 	}
 
 	protected override void OnEnabled()
 	{
 		base.OnEnabled();
-
 		if ( !Scene.IsEditor )
 		{
-			// Start eye angles from our world rotation (yaw only)
 			var initial = WorldRotation.Angles();
 			initial.pitch = 0f;
 			initial.roll = 0f;
@@ -62,79 +71,37 @@ public sealed class PlayerController : Component
 	protected override void OnUpdate()
 	{
 		base.OnUpdate();
-
 		if ( IsProxy ) return;
 
-		UpdateEyeAngles();       // mouse look
-		UpdateEyeTransform();    // compute eye world position
-		UpdateCameraPosition();  // move the scene camera
-		UpdateBodyVisibility();  // hide body in first person
+		UpdateEyeAngles();
+		UpdateEyeTransform();
+		UpdateCameraPosition();
+		UpdateBodyVisibility();
 	}
 
 	protected override void OnFixedUpdate()
 	{
 		if ( Controller == null || IsProxy ) return;
 
-		// Keep body rotation zeroed; all look comes from EyeAngles
 		WorldRotation = Rotation.Identity;
 
 		var input = Input.AnalogMove;
-		// Use the yaw of EyeAngles so movement is camera-relative
 		var yawRot = Rotation.FromYaw( EyeAngles.yaw );
 		var wishDir = (yawRot * new Vector3( input.x, input.y, 0f )).Normal;
 		bool hasInput = !wishDir.IsNearlyZero();
 
-		// ── 1. Friction ───────────────────────────────────────────────────
 		ApplyFriction( hasInput );
-
-		// ── 2. Acceleration ───────────────────────────────────────────────
 		ApplyAcceleration( wishDir, hasInput );
-
-		// ── 3. Jump ───────────────────────────────────────────────────────
 		ApplyJump();
-
-		// 4. Gravity
+		ApplyCrouch( wishDir );
 		ApplyGravity();
 
-		// ── 4. Move ───────────────────────────────────────────────────────
+		Log.Info( $"PlayerController : after applying everything , before calling move in FixedUpdate : Velocity : {Controller.Velocity}" );
+
 		Controller.Move();
-		//Log.Info( "Final velocity : " + Controller.Velocity);
 	}
 
-	private void ApplyJump()
-	{
-		if ( Controller.IsOnGround && Input.Pressed( "Jump" ) )
-		{
-			Log.Info( "Jumping with strength : " + JumpStrength );
-			Controller.Punch( Vector3.Up * JumpStrength );
-		}
-	}
-
-	private void ApplyAcceleration( Vector3 wishDir, bool hasInput )
-	{
-		if ( hasInput )
-		{
-			_accelTime = MathX.Clamp( _accelTime + Time.Delta, 0f, 1f );
-			float curve = AccelerationCurve.Evaluate( _accelTime );
-			float accelFrame = GroundAcceleration * curve;
-
-			float currentInWish = Vector3.Dot( Controller.Velocity, wishDir );
-			//Log.Info( "Current in wish : " + currentInWish );
-			float addSpeed = accelFrame * Time.Delta * (MaxSpeed - currentInWish);
-
-			if ( addSpeed > 0f )
-			{
-				Controller.Velocity += wishDir * addSpeed;
-				var hz = Controller.Velocity.WithZ( 0f );        
-				hz = hz.ClampLength( MaxSpeed );                
-				Controller.Velocity = hz.WithZ( Controller.Velocity.z );
-			}
-		}
-		else
-		{
-			_accelTime = 0f;
-		}
-	}
+	// ── Movement ───────────────────────────────────────────────────────────
 
 	private void ApplyFriction( bool hasInput )
 	{
@@ -142,7 +109,7 @@ public sealed class PlayerController : Component
 		{
 			float speedPct = Controller.Velocity.Length / MaxSpeed;
 			float friction = hasInput
-				? 0.5f
+				? (IsCrouching ? CrouchFriction : GroundFriction)
 				: FrictionCurve.Evaluate( speedPct ) * 2.0f;
 
 			Controller.ApplyFriction( friction );
@@ -153,12 +120,50 @@ public sealed class PlayerController : Component
 		}
 	}
 
+	private void ApplyAcceleration( Vector3 wishDir, bool hasInput )
+	{
+		// Crouching on ground — no direction change, locked into slide
+		if ( IsCrouching && Controller.IsOnGround ) return;
+
+		if ( !hasInput ) { _accelTime = 0f; return; }
+
+		bool isAirborne = !Controller.IsOnGround;
+
+		_accelTime = MathX.Clamp( _accelTime + Time.Delta, 0f, 1f );
+		float curve = AccelerationCurve.Evaluate( _accelTime );
+		float accelFrame = GroundAcceleration * curve;
+
+		// Reduce acceleration in air
+		if ( isAirborne )
+			accelFrame *= AirControlMultiplier;
+
+		// Reduce max speed in air
+		float maxSpeed = MaxSpeed;
+
+		float currentInWish = Vector3.Dot( Controller.Velocity, wishDir );
+		float addSpeed = accelFrame * Time.Delta * (maxSpeed - currentInWish) * AirControlMultiplier;
+
+		if ( addSpeed > 0f )
+		{
+			Controller.Velocity += wishDir * addSpeed;
+		}
+
+		if ( Controller.IsOnGround && IsCrouching)
+		{
+			var hz = Controller.Velocity.WithZ( 0f ).ClampLength( maxSpeed );
+			Controller.Velocity = hz.WithZ( Controller.Velocity.z );
+		}
+	}
+
 	private void ApplyGravity()
 	{
 		if ( !Controller.IsOnGround )
 		{
-			float scale = Controller.Velocity.z < 0f ? FallGravityScale : RiseGravityScale;
+			float scale = Controller.Velocity.z < 0f ? FallingGravityScale : GravityScale;
 			Controller.Velocity += Scene.PhysicsWorld.Gravity * scale * Time.Delta;
+
+			if ( Controller.Velocity.z < -TerminalVelocity )
+				Controller.Velocity = Controller.Velocity.WithZ( -TerminalVelocity );
 		}
 		else
 		{
@@ -166,27 +171,103 @@ public sealed class PlayerController : Component
 		}
 	}
 
-	// ── Camera helpers (ported 1-to-1 from PlayerController) ──────────────
+	private void ApplyJump()
+	{
+		if ( Controller.IsOnGround && Input.Pressed( "Jump" ) )
+		{
+			if ( IsCrouching && CanUncrouch() )
+				SetCrouch( false );
+
+			Controller.Punch( Vector3.Up * JumpStrength );
+		}
+	}
+
+	// ── Crouch ─────────────────────────────────────────────────────────────
+
+	private void ApplyCrouch( Vector3 wishDir )
+	{
+		bool wantsCrouch = Input.Down( "duck" );
+
+		if ( wantsCrouch && !IsCrouching )
+		{
+			SetCrouch( true );
+
+			// One-shot impulse, no Time.Delta scaling — fires instantly
+			if ( Controller.IsOnGround && Controller.Velocity.WithZ( 0f ).Length > MaxSpeed * 0.5f )
+			{
+				var slideDir = Controller.Velocity.WithZ( 0f ).Normal;
+				Controller.Punch( slideDir * CrouchSlideForce );
+			}
+		}
+		else if ( !wantsCrouch && IsCrouching )
+		{
+			if ( CanUncrouch() )
+				SetCrouch( false );
+		}
+	}
+
+	private void SetCrouch( bool crouch )
+	{
+		if ( IsCrouching == crouch ) return;
+
+		IsCrouching = crouch;
+
+		if ( Controller == null ) return;
+
+		float diff = _standingHeight - CrouchedHeight;
+
+		if ( crouch )
+		{
+			Controller.Height = CrouchedHeight;
+			// Move player down so feet stay planted
+			//WorldPosition -= Vector3.Up * diff * 0.5f;
+			if(Renderer != null )
+			{
+				Renderer.GameObject.LocalScale = Renderer.GameObject.LocalScale.WithZ( .5f * _standingHeight );
+			}
+		}
+		else
+		{
+			Controller.Height = _standingHeight;
+			// Move player up to standing position
+			//WorldPosition += Vector3.Up * diff * 0.5f;
+			if ( Renderer != null )
+			{
+				Renderer.GameObject.LocalScale = Renderer.GameObject.LocalScale.WithZ( _standingHeight );
+			}
+		}
+	}
+
+	private bool CanUncrouch()
+	{
+		// Trace upward to check for ceiling
+		var headPos = WorldPosition + Vector3.Up * CrouchedHeight;
+		var tr = Scene.Trace
+			.Sphere( CrouchHeadCheckRadius, headPos, headPos + Vector3.Up * (_standingHeight - CrouchedHeight) )
+			.IgnoreGameObjectHierarchy( GameObject )
+			.Run();
+
+		return !tr.Hit;
+	}
+
+	// ── Camera ─────────────────────────────────────────────────────────────
 
 	private void UpdateEyeAngles()
 	{
 		var delta = Input.AnalogLook * LookSensitivity;
-
 		var angles = EyeAngles + delta;
 		angles.roll = 0f;
-
 		if ( PitchClamp > 0f )
 			angles.pitch = angles.pitch.Clamp( -PitchClamp, PitchClamp );
-
 		EyeAngles = angles;
 	}
 
 	private void UpdateEyeTransform()
 	{
-		// Eye sits near the top of the capsule
-		float eyeHeight = (Controller?.Height ?? 72f) - EyeDistanceFromTop;
+		// Eye height adjusts with crouch
+		float currentHeight = IsCrouching ? CrouchedHeight : _standingHeight;
+		float eyeHeight = currentHeight - EyeDistanceFromTop;
 		var worldEyePos = WorldPosition + Vector3.Up * eyeHeight;
-
 		EyeTransform = new Transform( worldEyePos, EyeAngles.ToRotation() );
 	}
 
@@ -194,7 +275,6 @@ public sealed class PlayerController : Component
 	{
 		if ( _camera == null ) return;
 
-		// Toggle first / third person
 		if ( !string.IsNullOrWhiteSpace( ToggleCameraModeButton ) &&
 			Input.Pressed( ToggleCameraModeButton ) )
 		{
@@ -205,7 +285,6 @@ public sealed class PlayerController : Component
 		Rotation rot = EyeTransform.Rotation;
 		Vector3 from = EyeTransform.Position;
 
-		// Smooth vertical eye bob when grounded (matches original)
 		if ( Controller != null && Controller.IsOnGround && _eyeZ != 0f )
 			from.z = _eyeZ.LerpTo( from.z, Time.Delta * 50f );
 
@@ -213,12 +292,10 @@ public sealed class PlayerController : Component
 
 		if ( ThirdPerson )
 		{
-			// Desired offset behind/above the player
 			var offset = rot.Forward * -CameraOffset.x
 					   + rot.Up * CameraOffset.z
 					   + rot.Right * CameraOffset.y;
 
-			// Sweep a small sphere so the camera doesn't clip into walls
 			var tr = Scene.Trace
 				.FromTo( from, from + offset )
 				.IgnoreGameObjectHierarchy( GameObject.Root )
@@ -249,7 +326,6 @@ public sealed class PlayerController : Component
 
 		Renderer.GameObject.Tags.Set( "viewer", hide );
 
-		// Make sure the camera excludes the "viewer" tag
 		if ( _camera != null && !_camera.RenderExcludeTags.Contains( "viewer" ) )
 			_camera.RenderExcludeTags.Add( "viewer" );
 	}
